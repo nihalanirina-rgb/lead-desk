@@ -115,3 +115,29 @@ The test:
 Verification
 
 The dedicated migration regression test and the complete project test suite pass.
+Issue 6: Duplicate leads and thank-you messages
+
+Root Cause
+
+The public enquiry endpoint inserted every request into the leads table and sent a thank-you email without checking whether the same form submission had already been processed. Repeated taps or retries could therefore create duplicate leads and emails. The "submission_id" column existed but was not protected by a uniqueness constraint.
+
+Fix
+
+- Added migration "004_unique_submission_id.sql" with a partial unique index on "submission_id", allowing NULL values.
+- Existing duplicate submission IDs are cleared from all but the earliest record, preserving existing leads.
+- Updated POST "/api/leads" to use SQLite "ON CONFLICT ... DO NOTHING".
+- When a duplicate is received, the API returns the existing lead ID and does not send another email.
+- New submissions send the thank-you email only after a successful lead insert.
+
+Regression Test
+
+Added "test/duplicate-submissions.test.js" to submit the same submission ID twice and verify:
+
+- First request returns 201.
+- Repeated request returns 200.
+- Exactly one lead exists for that submission ID.
+- Exactly one email is present in the outbox.
+
+Verification
+
+The dedicated regression test and full test suite pass (11 tests).
