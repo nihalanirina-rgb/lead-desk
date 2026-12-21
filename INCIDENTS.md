@@ -61,3 +61,27 @@ Added `test/leads-performance.test.js` to verify that:
 
 ### Verification
 The dedicated regression test and complete project test suite pass (8 tests, 0 failures).
+Issue 4: Sales manager can see Accounts team leads
+
+Root Cause
+
+The "leadScope" function treated managers and administrators identically. Both received an unrestricted query condition ("1 = 1"), allowing managers to view leads belonging to other teams.
+
+Fix
+
+- Separated admin and manager access rules.
+- Admins can still view all leads.
+- Managers can view only leads belonging to their own team.
+- Members retain their existing restriction: they can view leads assigned to them or unassigned within their team.
+
+Regression Test
+
+Added "test/access.test.js" to verify that:
+
+- A Sales manager can see Sales leads only.
+- An Accounts manager can see Accounts leads only.
+- Cross-team leads are not visible to managers.
+
+Verification
+
+The dedicated access test and the complete project test suite pass.
