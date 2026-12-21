@@ -19,3 +19,22 @@ Added `test/digest.test.js` to verify that:
 
 ### Verification
 The dedicated digest test and the complete project test suite pass.
+## Issue 2: Dashboard lead counter resets after API restart
+
+### Root Cause
+The dashboard's `leadsToday` counter was stored in a JavaScript variable inside the API server process. When an API instance restarted or another instance handled the request, the counter started at zero. This caused the dashboard to show an incorrect count even though the leads were still stored in the database.
+
+### Fix
+- Removed the in-memory counter and its incrementing logic.
+- Updated the `/api/stats` endpoint to calculate the count directly from the database.
+- Used IST midnight boundaries converted to UTC to count leads for the correct calendar day.
+- Used an exclusive end boundary to avoid counting leads from the following day.
+
+### Regression Test
+Added `test/stats.test.js` to verify that:
+- A lead is created through the first API instance.
+- A second API instance starts using the same database.
+- The second instance correctly reports the existing lead count.
+
+### Verification
+The dedicated stats test and the complete project test suite pass (7 tests, 0 failures).
