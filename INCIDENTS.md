@@ -38,3 +38,26 @@ Added `test/stats.test.js` to verify that:
 
 ### Verification
 The dedicated stats test and the complete project test suite pass (7 tests, 0 failures).
+## Issue 3: Leads list takes several seconds to load
+
+### Root Cause
+The `/api/leads` endpoint had an N+1 query problem. It fetched all leads in one query, then executed additional database queries for each lead to retrieve its owner's name and count its notes.
+
+As the number of leads increased, the number of database round trips also increased, making the endpoint slow.
+
+### Fix
+- Replaced repeated database queries with a single SQL query.
+- Used LEFT JOIN to retrieve lead owner information and associated notes.
+- Used COUNT(notes.id) to calculate note counts.
+- Used GROUP BY leads.id to ensure each lead appears only once.
+- Preserved existing role-based access restrictions.
+
+### Regression Test
+Added `test/leads-performance.test.js` to verify that:
+- Assigned and unassigned leads are returned correctly.
+- Owner names are displayed correctly.
+- Note counts are accurate.
+- Members cannot see leads assigned to other members or leads belonging to another team.
+
+### Verification
+The dedicated regression test and complete project test suite pass (8 tests, 0 failures).
