@@ -85,3 +85,33 @@ Added "test/access.test.js" to verify that:
 Verification
 
 The dedicated access test and the complete project test suite pass.
+Issue 5: Existing notes appear empty after database migration
+
+Root Cause
+
+Migration "003_notes_content.sql" introduced a new "content" column to the notes table and was supposed to copy existing note data from the old "body" column.
+
+However, the UPDATE statement used "WHERE content IS NOT NULL". Since the newly added column contained NULL values for existing records, the condition matched no rows. As a result, existing notes were not copied into the new column.
+
+The API reads note content from the "content" column, which caused previously saved notes to appear empty.
+
+Fix
+
+- Corrected the migration condition from "WHERE content IS NOT NULL" to "WHERE content IS NULL".
+- Existing note data is now copied from "body" into "content".
+- Kept the original "body" column unchanged for backward compatibility.
+
+Regression Test
+
+Added "test/migration.test.js" to reproduce the migration issue.
+
+The test:
+
+- Applies migrations 001 and 002.
+- Inserts a user, a lead and an existing note using the old "body" column.
+- Applies migration 003.
+- Verifies that the existing note's content is correctly copied into the new "content" column.
+
+Verification
+
+The dedicated migration regression test and the complete project test suite pass.
