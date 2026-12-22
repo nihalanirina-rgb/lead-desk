@@ -159,9 +159,10 @@ export function createApp({
 
   // Get one lead and its notes.
   app.get('/api/leads/:id', requireUser, (req, res) => {
+    const scope = leadScope(req.user);
     const lead = db.prepare(
-      'SELECT * FROM leads WHERE id = ?'
-    ).get(Number(req.params.id));
+      `SELECT * FROM leads WHERE id = ? AND ${scope.where}`
+    ).get(Number(req.params.id), ...scope.params);
 
     if (!lead) {
       return res.status(404).json({ error: 'Lead not found' });

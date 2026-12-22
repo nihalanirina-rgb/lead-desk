@@ -51,9 +51,21 @@ test('leads list returns correct owners, note counts and member visibility', asy
       VALUES (?, ?, ?, ?)
     `).run(Number(unassigned.lastInsertRowid), 3, 'One note', 'One note');
 
+    const originalPrepare = t.db.prepare.bind(t.db);
+    let prepareCalls = 0;
+    t.db.prepare = (...args) => {
+      prepareCalls += 1;
+      return originalPrepare(...args);
+    };
+
     const res = await t.request('/api/leads', { userId: 3 });
 
     assert.equal(res.status, 200);
+    assert.equal(
+      prepareCalls,
+      2,
+      'the leads endpoint should use one query for leads plus one for the user'
+    );
     assert.equal(res.body.length, 2);
 
     const assignedLead = res.body.find((lead) => lead.name === 'Assigned Lead');

@@ -11,12 +11,12 @@ test('manager can only see leads belonging to their team', async () => {
     addUser(t.db, { id: 11, role: 'manager', team: 'accounts' });
 
     // Create one lead for each team.
-    t.db.prepare(`
+    const salesLead = t.db.prepare(`
       INSERT INTO leads (name, email, message, team)
       VALUES (?, ?, ?, ?)
     `).run('Sales Lead', 'sales@mail.example', 'Sales enquiry', 'sales');
 
-    t.db.prepare(`
+    const accountsLead = t.db.prepare(`
       INSERT INTO leads (name, email, message, team)
       VALUES (?, ?, ?, ?)
     `).run('Accounts Lead', 'accounts@mail.example', 'Accounts enquiry', 'accounts');
@@ -27,6 +27,18 @@ test('manager can only see leads belonging to their team', async () => {
     assert.equal(salesResponse.status, 200);
     assert.equal(salesResponse.body.length, 1);
     assert.equal(salesResponse.body[0].name, 'Sales Lead');
+
+    const salesDetail = await t.request(
+      `/api/leads/${salesLead.lastInsertRowid}`,
+      { userId: 10 }
+    );
+    const accountsDetail = await t.request(
+      `/api/leads/${accountsLead.lastInsertRowid}`,
+      { userId: 10 }
+    );
+
+    assert.equal(salesDetail.status, 200);
+    assert.equal(accountsDetail.status, 404);
 
     // Request leads as the accounts manager.
     const accountsResponse = await t.request('/api/leads', { userId: 11 });

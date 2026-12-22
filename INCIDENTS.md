@@ -58,6 +58,7 @@ Added `test/leads-performance.test.js` to verify that:
 - Owner names are displayed correctly.
 - Note counts are accurate.
 - Members cannot see leads assigned to other members or leads belonging to another team.
+- The endpoint prepares only two database queries: one for the signed-in user and one for the leads list.
 
 ### Verification
 The dedicated regression test and complete project test suite pass (8 tests, 0 failures).
@@ -81,6 +82,7 @@ Added "test/access.test.js" to verify that:
 - A Sales manager can see Sales leads only.
 - An Accounts manager can see Accounts leads only.
 - Cross-team leads are not visible to managers.
+- Direct lead-detail requests enforce the same team restriction.
 
 Verification
 
